@@ -7,6 +7,7 @@ import urllib.parse
 from flask import Flask, request, jsonify, send_file, send_from_directory
 from flask_cors import CORS
 import yt_dlp
+import imageio_ffmpeg
 
 app = Flask(__name__, static_folder='.')
 CORS(app)
@@ -15,14 +16,18 @@ PORT = int(os.environ.get("PORT", 5000))
 DOWNLOAD_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'downloads')
 os.makedirs(DOWNLOAD_FOLDER, exist_ok=True)
 
+# Get bundled ffmpeg path from imageio-ffmpeg package
+FFMPEG_PATH = imageio_ffmpeg.get_ffmpeg_exe()
+
 download_jobs = {}
 
-# yt-dlp options configured to bypass YouTube cloud IP block / player response errors
+# yt-dlp common options to bypass cloud IP blocks & 403 Forbidden
 YTDLP_COMMON_OPTS = {
     'quiet': True,
     'no_warnings': True,
     'nocheckcertificate': True,
     'ignoreerrors': True,
+    'ffmpeg_location': FFMPEG_PATH,
     'user_agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
     'headers': {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
@@ -46,7 +51,7 @@ def favicon():
     return '', 204
 
 def fetch_oembed_info(url):
-    """Fallback metadata extractor using YouTube's oEmbed API (100% reliable on Render)"""
+    """Fallback metadata extractor using YouTube's oEmbed API"""
     try:
         oembed_url = f"https://www.youtube.com/oembed?url={urllib.parse.quote(url)}&format=json"
         req = urllib.request.Request(
@@ -79,7 +84,6 @@ def get_video_info(url):
     except Exception as e:
         print("yt-dlp info extract failed, trying oEmbed fallback:", e)
 
-    # Fallback to YouTube oEmbed API
     oembed_data = fetch_oembed_info(url)
     if oembed_data:
         return oembed_data
@@ -113,7 +117,7 @@ def get_playlist_info(url):
         }
 
 def download_task(job_id, url, quality, audio_only):
-    """Background task to download media using android/mweb client bypass"""
+    """Background download task"""
     try:
         download_jobs[job_id]['status'] = 'downloading'
 
@@ -130,7 +134,6 @@ def download_task(job_id, url, quality, audio_only):
                 }],
             })
         else:
-            # Flexible quality format selection
             opts.update({
                 'format': f'bestvideo[height<={quality}][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<={quality}]+bestaudio/best[height<={quality}]/best',
                 'merge_output_format': 'mp4',
