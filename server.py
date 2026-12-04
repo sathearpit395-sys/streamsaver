@@ -104,4 +104,12 @@ def api_download():
 def api_status(job_id):
     return jsonify(download_jobs.get(job_id, {'status': 'not_found'}))
 
-@app.route('/api
+@app.route('/api/file/<job_id>')
+def api_file(job_id):
+    job = download_jobs.get(job_id)
+    if job and job.get('status') == 'completed' and os.path.exists(job.get('filepath', '')):
+        return send_file(job['filepath'], as_attachment=True)
+    return jsonify({'error': 'File not ready'}), 404
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=PORT)
