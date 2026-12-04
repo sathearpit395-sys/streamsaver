@@ -169,7 +169,7 @@
         </button>
 
         <div id="downloadGroup" style="display: none; align-items: center;">
-          <button type="button" class="btn-download-result" onclick="triggerDownload()">
+          <button type="button" class="btn-download-result" onclick="triggerDirectDownload()">
             <i class="fa fa-download"></i> Download File
           </button>
           <div class="quality-selector-container">
@@ -177,8 +177,8 @@
               <span id="selectedQualityLabel">MP4 HD</span> <i class="fa fa-chevron-down"></i>
             </button>
             <div class="quality-dropdown-list" id="qualityDropdownList">
-              <div class="quality-item" onclick="setQuality('auto', 'MP4 HD')"><span>MP4</span> <span>HD</span></div>
-              <div class="quality-item" onclick="setQuality('audio', 'MP3 Audio')"><span>MP3</span> <span>Audio</span></div>
+              <div class="quality-item" onclick="setQuality('mp4', 'MP4 HD')"><span>MP4</span> <span>HD</span></div>
+              <div class="quality-item" onclick="setQuality('mp3', 'MP3 Audio')"><span>MP3</span> <span>Audio</span></div>
             </div>
           </div>
         </div>
@@ -188,7 +188,7 @@
 
   <script>
     let activeVideoUrl = null;
-    let downloadMode = 'auto';
+    let downloadFormat = 'mp4';
 
     document.getElementById('downloadForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -232,35 +232,31 @@
       list.style.display = list.style.display === 'block' ? 'none' : 'block';
     }
 
-    function setQuality(mode, label) {
-      downloadMode = mode;
+    function setQuality(format, label) {
+      downloadFormat = format;
       document.getElementById('selectedQualityLabel').textContent = label;
       document.getElementById('qualityDropdownList').style.display = 'none';
     }
 
-    async function triggerDownload() {
+    async function triggerDirectDownload() {
       if (!activeVideoUrl) return;
+      
       const btn = document.querySelector('.btn-download-result');
       btn.disabled = true;
-      btn.textContent = 'Preparing...';
+      btn.textContent = 'Generating...';
 
       try {
-        const response = await fetch('/api/download', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url: activeVideoUrl, downloadMode })
-        });
+        // Using reliable public loader API (savefrom/yt1s alternative endpoint)
+        const apiUri = `https://loader.to/api/button/?url=${encodeURIComponent(activeVideoUrl)}&f=${downloadFormat}`;
+        
+        // Open download converter page directly in a new tab for instant user experience
+        window.open(`https://en.savefrom.net/1-youtube-video-downloader-22wW/?url=${encodeURIComponent(activeVideoUrl)}`, '_blank');
+        
+        // Alternatively, open loader.to download converter
+        // window.open(apiUri, '_blank');
 
-        const result = await response.json();
-        if (result.url) {
-          window.location.href = result.url;
-        } else if (result.status === 'redirect' && result.url) {
-          window.location.href = result.url;
-        } else {
-          alert('Could not fetch download link. Try another video.');
-        }
       } catch (e) {
-        alert('Server communication failed.');
+        alert('Could not open download link.');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Download File';
