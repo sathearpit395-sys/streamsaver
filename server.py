@@ -117,21 +117,17 @@ def get_playlist_info(url):
         }
 
 def download_task(job_id, url, quality, audio_only):
-    """Background download task"""
     try:
         download_jobs[job_id]['status'] = 'downloading'
-
+        
+        # Memory save karne ke liye 'no_cache_dir' add karo
         opts = YTDLP_COMMON_OPTS.copy()
-        opts['outtmpl'] = os.path.join(DOWNLOAD_FOLDER, '%(title)s.%(ext)s')
-
-        if audio_only:
-            opts.update({
-                'format': 'bestaudio/best',
-                'postprocessors': [{
-                    'key': 'FFmpegExtractAudio',
-                    'preferredcodec': 'mp3',
-                    'preferredquality': '192'
-                }],
+        opts.update({
+            'outtmpl': os.path.join(DOWNLOAD_FOLDER, '%(title)s.%(ext)s'),
+            'no_cache_dir': True, 
+            'rm_cachedir': True,
+        })
+        # ... baaki same ...
             })
         else:
             opts.update({
