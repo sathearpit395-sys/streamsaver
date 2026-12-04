@@ -1,11 +1,11 @@
 import os
 import threading
 import uuid
-from flask import Flask, request, jsonify, send_file
+from flask import Flask, request, jsonify, send_file, send_from_directory
 from flask_cors import CORS
 import yt_dlp
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder='.')
 CORS(app)
 
 PORT = int(os.environ.get("PORT", 5000))
@@ -25,6 +25,14 @@ YTDLP_COMMON_OPTS = {
         'Accept-Language': 'en-US,en;q=0.5',
     }
 }
+
+@app.route('/')
+def serve_frontend():
+    return send_from_directory('.', 'youtube-downloader.html')
+
+@app.route('/favicon.ico')
+def favicon():
+    return '', 204
 
 def get_video_info(url):
     ydl_opts = {**YTDLP_COMMON_OPTS, 'noplaylist': True}
@@ -85,7 +93,8 @@ def download_task(job_id, url, quality, audio_only):
 
 @app.route('/api/info', methods=['POST'])
 def api_info():
-    url = request.json.get('url', '')
+    data = request.json or {}
+    url = data.get('url', '')
     try:
         if 'playlist?list=' in url:
             return jsonify({'type': 'playlist', 'data': get_playlist_info(url)})
@@ -95,10 +104,18 @@ def api_info():
 
 @app.route('/api/download', methods=['POST'])
 def api_download():
-    data = request.json
+    data = request.json or {}
+    url = data.get('url')
+    quality = data.get('quality', '720')
+    audio_only = data.get('audio_only', False)
+
     job_id = str(uuid.uuid4())
     download_jobs[job_id] = {'status': 'processing'}
-    threading.Thread(target=download_task, args=(job_id, data['url'], data['quality'], data['audio_only'])).start()
+
+    thread = threading.Thread(target=download_task, args=(job_id, url, quality, audio_only))
+    thread.daemon = True
+    thread.start()
+
     return jsonify({'job_id': job_id})
 
 @app.route('/api/status/<job_id>')
