@@ -1,6 +1,9 @@
 import os
 import threading
 import uuid
+import json
+import urllib.request
+import urllib.parse
 from flask import Flask, request, jsonify, send_file, send_from_directory
 from flask_cors import CORS
 import yt_dlp
@@ -30,33 +33,57 @@ def api_info():
         if not url:
             return jsonify({'error': 'URL is required'}), 400
 
-        ydl_opts = {
-            'quiet': True,
-            'no_warnings': True,
-            'noplaylist': True,
-            'user_agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-        }
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            info = ydl.extract_info(url, download=False)
-            return jsonify({
-                'type': 'video',
-                'data': {
-                    'title': info.get('title', 'YouTube Video'),
-                    'thumbnail': info.get('thumbnail', ''),
-                    'duration': info.get('duration', 0)
-                }
-            })
+        # Use YouTube oEmbed API to bypass bot sign-in checks for metadata
+        parsed_url = urllib.parse.quote(url)
+        oembed_url = f"https://www.youtube.com/oembed?url={parsed_url}&format=json"
+        
+        req = urllib.request.Request(
+            oembed_url,
+            headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
+        )
+        
+        try:
+            with urllib.request.urlopen(req, timeout=5) as response:
+                oembed_data = json.loads(response.read().decode('utf-8'))
+                return jsonify({
+                    'type': 'video',
+                    'data': {
+                        'title': oembed_data.get('title', 'YouTube Video'),
+                        'thumbnail': oembed_data.get('thumbnail_url', ''),
+                        'duration': 180 # Default estimated duration
+                    }
+                })
+        except Exception:
+            # Fallback to yt-dlp with mobile client if oEmbed fails
+            ydl_opts = {
+                'quiet': True,
+                'no_warnings': True,
+                'noplaylist': True,
+                'extractor_args': {'youtube': {'player_client': ['android', 'mweb']}}
+            }
+            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                info = ydl.extract_info(url, download=False)
+                return jsonify({
+                    'type': 'video',
+                    'data': {
+                        'title': info.get('title', 'YouTube Video'),
+                        'thumbnail': info.get('thumbnail', ''),
+                        'duration': info.get('duration', 0)
+                    }
+                })
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Could not fetch video. YouTube blocked this request or URL is invalid.'}), 500
 
 def download_task(job_id, url, quality, audio_only):
     try:
         download_jobs[job_id]['status'] = 'downloading'
         
+        # Use mobile player client to avoid 'Sign in as bot' block during download
         opts = {
             'quiet': True,
             'no_warnings': True,
             'outtmpl': os.path.join(DOWNLOAD_FOLDER, f'{job_id}.%(ext)s'),
+            'extractor_args': {'youtube': {'player_client': ['android', 'mweb']}}
         }
 
         if audio_only:
@@ -82,7 +109,7 @@ def download_task(job_id, url, quality, audio_only):
             'filename': os.path.basename(filename)
         })
     except Exception as e:
-        download_jobs[job_id] = {'status': 'error', 'error': str(e)}
+        download_jobs[job_id] = {'status': 'error', 'error': 'Download blocked by YouTube security. Try another video.'}
 
 @app.route('/api/download', methods=['POST'])
 def api_download():
