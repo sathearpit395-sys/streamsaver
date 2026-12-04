@@ -37,34 +37,25 @@
     }
 
     .bg-gradient {
-      position: fixed;
-      inset: 0;
+      position: fixed; inset: 0;
       background: radial-gradient(ellipse 80% 50% at 50% -20%, #1a0a2e, var(--bg));
       z-index: -1;
     }
 
     .bg-pattern {
-      position: fixed;
-      inset: 0;
+      position: fixed; inset: 0;
       background-image:
         radial-gradient(circle at 20% 80%, rgba(76, 175, 80, 0.03) 0%, transparent 50%),
         radial-gradient(circle at 80% 20%, rgba(76, 175, 80, 0.03) 0%, transparent 50%),
         radial-gradient(circle at 40% 40%, rgba(76, 175, 80, 0.02) 0%, transparent 50%);
-      pointer-events: none;
-      z-index: -1;
+      pointer-events: none; z-index: -1;
     }
 
     .blob {
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(80px);
-      opacity: 0.5;
-      animation: float 20s ease-in-out infinite;
-      z-index: -1;
+      position: fixed; border-radius: 50%; filter: blur(80px); opacity: 0.5; animation: float 20s ease-in-out infinite; z-index: -1;
     }
-
-    .blob-1 { width: 450px; height: 450px; background: var(--green); top: -120px; left: -120px; animation: float 25s ease-in-out infinite; }
-    .blob-2 { width: 350px; height: 350px; background: var(--success); bottom: -80px; right: -80px; animation: float 25s ease-in-out infinite; }
+    .blob-1 { width: 450px; height: 450px; background: var(--green); top: -120px; left: -120px; }
+    .blob-2 { width: 350px; height: 350px; background: var(--success); bottom: -80px; right: -80px; }
 
     @keyframes float {
       0%, 100% { transform: translate(0, 0); }
@@ -156,30 +147,6 @@
       cursor: pointer; border-bottom: 1px solid var(--border); font-size: 0.85rem;
     }
     .quality-item:hover { background: var(--bg-secondary); color: var(--green); }
-
-    /* Modal */
-    .progress-modal { display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); }
-    .modal-content {
-      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      max-width: 480px; width: 90vw; background: var(--card); border-radius: 20px; border: 1px solid var(--border); overflow: hidden;
-    }
-    .modal-header { padding: 1.25rem; background: var(--bg-secondary); border-bottom: 1px solid var(--border); }
-    .modal-title { font-size: 1.15rem; font-weight: 600; margin: 0 0 0.25rem 0; }
-    .modal-video-info { padding: 1.25rem; border-bottom: 1px solid var(--border); display: flex; gap: 1rem; align-items: center; }
-    .modal-thumbnail { width: 80px; height: 55px; border-radius: 6px; overflow: hidden; background: #12121a; }
-    .modal-thumbnail img { width: 100%; height: 100%; object-fit: cover; }
-    .progress-steps { padding: 1.25rem; }
-    .progress-step { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; font-size: 0.85rem; }
-    .step-number { width: 22px; height: 22px; border-radius: 50%; background: var(--border); color: var(--muted); font-size: 0.75rem; display: flex; align-items: center; justify-content: center; }
-    .step-number.active { background: var(--green); color: white; }
-    .step-number.completed { background: var(--success); color: white; }
-    .step-status { font-size: 0.8rem; color: var(--muted); margin-left: auto; }
-    .step-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 0.75rem; }
-    .step-bar-fill { height: 100%; background: var(--green); width: 0%; transition: width 0.4s ease; }
-    .modal-footer { padding: 1.25rem; border-top: 1px solid var(--border); text-align: center; }
-    .modal-ready-message { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.75rem; display: none; color: var(--success); }
-    .btn-download-final { padding: 0.75rem; background: var(--green); color: white; font-weight: 600; border: none; border-radius: 8px; cursor: pointer; width: 100%; display: none; }
-    .modal-close { position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,0.1); border: none; color: white; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -194,13 +161,13 @@
   <section class="hero">
     <div class="hero-content">
       <h1>YouTube Video Downloader</h1>
-      <p>Download YouTube videos smoothly and freely.</p>
+      <p>Download YouTube videos smoothly and instantly.</p>
       <div class="input-area">
         <form id="downloadForm">
           <div class="input-wrapper">
             <input type="text" id="videoUrl" class="url-input" placeholder="https://www.youtube.com/watch?v=..." required>
           </div>
-          <button type="submit" class="btn-download" id="downloadBtn">Download</button>
+          <button type="submit" class="btn-download" id="downloadBtn">Fetch Video</button>
         </form>
         <div id="errorDisplay" class="error-message"></div>
       </div>
@@ -213,7 +180,7 @@
         <div class="video-thumbnail" id="singleVideoThumbnail"></div>
         <div class="video-info">
           <h3 class="video-title" id="singleVideoTitle">Video Title</h3>
-          <p class="video-duration" id="singleVideoDuration">0:00</p>
+          <p class="video-duration" id="singleVideoDuration">Ready to Download</p>
         </div>
       </div>
       <div class="download-actions">
@@ -222,18 +189,16 @@
         </button>
 
         <div id="downloadGroup" style="display: none; align-items: center;">
-          <button type="button" class="btn-download-result" onclick="startProgress()">
-            <i class="fa fa-download"></i> Download
+          <button type="button" class="btn-download-result" onclick="triggerCobaltDownload()">
+            <i class="fa fa-download"></i> Download File
           </button>
           <div class="quality-selector-container">
             <button type="button" class="quality-selector-btn" onclick="toggleDropdown()">
               <span id="selectedQualityLabel">MP4 720p</span> <i class="fa fa-chevron-down"></i>
             </button>
             <div class="quality-dropdown-list" id="qualityDropdownList">
-              <div class="quality-item" onclick="setQuality('MP4', '720')"><span>MP4</span> <span>720p</span></div>
-              <div class="quality-item" onclick="setQuality('MP4', '480')"><span>MP4</span> <span>480p</span></div>
-              <div class="quality-item" onclick="setQuality('MP4', '360')"><span>MP4</span> <span>360p</span></div>
-              <div class="quality-item" onclick="setQuality('MP3', '')"><span>MP3</span> <span>Audio</span></div>
+              <div class="quality-item" onclick="setQuality('1080', '720')"><span>MP4</span> <span>720p/1080p</span></div>
+              <div class="quality-item" onclick="setQuality('audio', 'audio')"><span>MP3</span> <span>Audio Only</span></div>
             </div>
           </div>
         </div>
@@ -241,40 +206,9 @@
     </div>
   </section>
 
-  <!-- Progress Modal -->
-  <div class="progress-modal" id="progressModal">
-    <div class="modal-content" style="position:relative;">
-      <button class="modal-close" onclick="closeModal()">&times;</button>
-      <div class="modal-header">
-        <p class="modal-title">Preparing your file</p>
-      </div>
-      <div class="modal-video-info">
-        <div class="modal-thumbnail" id="modalThumbnail"></div>
-        <div>
-          <p class="modal-video-title" id="modalVideoTitle" style="font-size:0.9rem; margin:0;">Title</p>
-          <span class="modal-quality-badge" id="modalQualityBadge" style="font-size:0.7rem; background:var(--green); padding:2px 6px; border-radius:4px;">MP4 720p</span>
-        </div>
-      </div>
-      <div class="progress-steps">
-        <div class="progress-step"><div class="step-number active" id="s1Num">1</div><span>Fetching stream</span><span class="step-status" id="s1Stat">Processing...</span></div>
-        <div class="step-bar"><div class="step-bar-fill" id="s1Bar"></div></div>
-        <div class="progress-step"><div class="step-number" id="s2Num">2</div><span>Downloading</span><span class="step-status" id="s2Stat">Waiting...</span></div>
-        <div class="step-bar"><div class="step-bar-fill" id="s2Bar"></div></div>
-        <div class="progress-step"><div class="step-number" id="s3Num">3</div><span>Converting</span><span class="step-status" id="s3Stat">Waiting...</span></div>
-        <div class="step-bar"><div class="step-bar-fill" id="s3Bar"></div></div>
-      </div>
-      <div class="modal-footer">
-        <p class="modal-ready-message" id="modalReadyMsg">Your video is ready!</p>
-        <button type="button" class="btn-download-final" id="finalDownloadBtn" onclick="executeDownload()">Download File</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const BACKEND = '';
-    let activeVideo = null;
-    let selectedQuality = { format: 'MP4', res: '720' };
-    let currentJobId = null;
+    let activeVideoUrl = null;
+    let downloadMode = '720';
 
     document.getElementById('downloadForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -286,19 +220,15 @@
       btn.textContent = 'Fetching...';
 
       try {
-        const res = await fetch(`${BACKEND}/api/info`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url })
-        });
-        const data = await res.json();
-        if (!res.ok || data.error) throw new Error(data.error || 'Failed to fetch.');
+        // Use oEmbed API to get real title & thumbnail instantly without server blocking
+        const oembedRes = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`);
+        if (!oembedRes.ok) throw new Error('Invalid YouTube URL or video is private.');
+        const data = await oembedRes.json();
 
-        activeVideo = { title: data.data.title, thumbnail: data.data.thumbnail, url };
+        activeVideoUrl = url;
         document.getElementById('singleVideoResult').style.display = 'block';
-        document.getElementById('singleVideoTitle').textContent = data.data.title;
-        document.getElementById('singleVideoDuration').textContent = 'Ready';
-        document.getElementById('singleVideoThumbnail').innerHTML = `<img src="${data.data.thumbnail}">`;
+        document.getElementById('singleVideoTitle').textContent = data.title;
+        document.getElementById('singleVideoThumbnail').innerHTML = `<img src="${data.thumbnail_url}" alt="thumb">`;
 
         document.getElementById('singleGetLinkBtn').style.display = 'flex';
         document.getElementById('downloadGroup').style.display = 'none';
@@ -309,7 +239,7 @@
         errDiv.style.display = 'block';
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Download';
+        btn.textContent = 'Fetch Video';
       }
     });
 
@@ -323,108 +253,48 @@
       list.style.display = list.style.display === 'block' ? 'none' : 'block';
     }
 
-    function setQuality(format, res) {
-      selectedQuality = { format, res };
-      document.getElementById('selectedQualityLabel').textContent = `${format} ${res ? res + 'p' : 'Audio'}`;
+    function setQuality(mode, label) {
+      downloadMode = mode;
+      document.getElementById('selectedQualityLabel').textContent = label === 'audio' ? 'MP3 Audio' : 'MP4 HD';
       document.getElementById('qualityDropdownList').style.display = 'none';
     }
 
-    async function startProgress() {
-      if (!activeVideo) return;
-      document.getElementById('progressModal').style.display = 'block';
-      document.getElementById('modalVideoTitle').textContent = activeVideo.title;
-      document.getElementById('modalThumbnail').innerHTML = `<img src="${activeVideo.thumbnail}">`;
-      document.getElementById('modalQualityBadge').textContent = `${selectedQuality.format} ${selectedQuality.res ? selectedQuality.res + 'p' : 'Audio'}`;
-
-      resetModal();
+    async function triggerCobaltDownload() {
+      if (!activeVideoUrl) return;
+      
+      const btn = document.querySelector('.btn-download-result');
+      btn.disabled = true;
+      btn.textContent = 'Generating link...';
 
       try {
-        // Trigger backend download job
-        const res = await fetch(`${BACKEND}/api/download`, {
+        // Free Cobalt API public instance
+        const response = await fetch('https://co.wuk.sh/api/json', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+          },
           body: JSON.stringify({
-            url: activeVideo.url,
-            quality: selectedQuality.res || '720',
-            audio_only: selectedQuality.format === 'MP3'
+            url: activeVideoUrl,
+            downloadMode: downloadMode === 'audio' ? 'audio' : 'auto'
           })
         });
-        const data = await res.json();
-        if (data.job_id) {
-          currentJobId = data.job_id;
-          pollJobStatus(currentJobId);
+
+        const result = await response.json();
+        
+        if (result.status === 'redirect' || result.status === 'stream') {
+          window.location.href = result.url;
+        } else if (result.url) {
+          window.location.href = result.url;
         } else {
-          alert('Error starting download.');
-          closeModal();
+          alert('Could not generate download link. Try another video.');
         }
       } catch (e) {
-        alert('Server communication error.');
-        closeModal();
+        alert('Download service connection failed. Please try again.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Download File';
       }
-    }
-
-    function resetModal() {
-      ['s1', 's2', 's3'].forEach((s, idx) => {
-        document.getElementById(s + 'Num').className = 'step-number' + (idx === 0 ? ' active' : '');
-        document.getElementById(s + 'Stat').textContent = idx === 0 ? 'Processing...' : 'Waiting...';
-        document.getElementById(s + 'Bar').style.width = '0%';
-      });
-      document.getElementById('modalReadyMsg').style.display = 'none';
-      document.getElementById('finalDownloadBtn').style.display = 'none';
-    }
-
-    async function pollJobStatus(jobId) {
-      // Step 1 done
-      await animateStep('s1', 100);
-      // Step 2 active
-      document.getElementById('s2Num').className = 'step-number active';
-      document.getElementById('s2Stat').textContent = 'Downloading...';
-
-      const interval = setInterval(async () => {
-        try {
-          const res = await fetch(`${BACKEND}/api/status/${jobId}`);
-          const status = await res.json();
-
-          if (status.status === 'completed') {
-            clearInterval(interval);
-            await animateStep('s2', 100);
-            document.getElementById('s3Num').className = 'step-number active';
-            document.getElementById('s3Stat').textContent = 'Converting...';
-            await animateStep('s3', 100);
-
-            document.getElementById('modalReadyMsg').style.display = 'block';
-            document.getElementById('finalDownloadBtn').style.display = 'block';
-          } else if (status.status === 'error') {
-            clearInterval(interval);
-            alert('Download failed: ' + (status.error || 'Server error'));
-            closeModal();
-          }
-        } catch (e) {
-          console.error(e);
-        }
-      }, 3000);
-    }
-
-    async function animateStep(stepId, targetWidth) {
-      const bar = document.getElementById(stepId + 'Bar');
-      const num = document.getElementById(stepId + 'Num');
-      const stat = document.getElementById(stepId + 'Stat');
-
-      bar.style.width = targetWidth + '%';
-      await new Promise(r => setTimeout(r, 400));
-      num.className = 'step-number completed';
-      num.textContent = '✓';
-      stat.textContent = 'Done';
-    }
-
-    function closeModal() {
-      document.getElementById('progressModal').style.display = 'none';
-    }
-
-    function executeDownload() {
-      if (!currentJobId) return;
-      window.location.href = `${BACKEND}/api/file/${currentJobId}`;
-      closeModal();
     }
   </script>
 </body>
