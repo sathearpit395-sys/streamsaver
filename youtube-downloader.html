@@ -2,309 +2,41 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>StreamSaver - YouTube Video Downloader</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <title>StreamSaver - Direct Downloader</title>
   <style>
-    :root {
-      --bg: #0a0a0f;
-      --bg-secondary: #1a1a24;
-      --fg: #f0f0f5;
-      --muted: #6b6b80;
-      --green: #4CAF50;
-      --green-hover: #45a049;
-      --green-glow: rgba(76, 175, 80, 0.3);
-      --card: #1a1a24;
-      --border: #2a2a3a;
-      --success: #00d4aa;
-      --error: #ff4757;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      font-family: 'Inter', sans-serif; background: var(--bg); color: var(--fg);
-      min-height: 100vh; margin: 0; overflow-x: hidden; scroll-behavior: smooth;
-    }
-
-    .bg-gradient {
-      position: fixed; inset: 0;
-      background: radial-gradient(ellipse 80% 50% at 50% -20%, #1a0a2e, var(--bg));
-      z-index: -1;
-    }
-
-    .bg-pattern {
-      position: fixed; inset: 0;
-      background-image: radial-gradient(circle at 20% 80%, rgba(76, 175, 80, 0.03) 0%, transparent 50%);
-      pointer-events: none; z-index: -1;
-    }
-
-    .blob { position: fixed; border-radius: 50%; filter: blur(80px); opacity: 0.5; z-index: -1; }
-    .blob-1 { width: 450px; height: 450px; background: var(--green); top: -120px; left: -120px; }
-    .blob-2 { width: 350px; height: 350px; background: var(--success); bottom: -80px; right: -80px; }
-
-    nav {
-      position: fixed; top: 0; left: 0; right: 0; padding: 1.5rem 2rem;
-      background: rgba(10, 10, 15, 0.8); backdrop-filter: blur(20px);
-      z-index: 100; border-bottom: 1px solid var(--border);
-    }
-    .nav-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
-    .logo { font-size: 1.75rem; font-weight: 700; color: var(--fg); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
-    .logo-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--green), #2e7d32); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; }
-
-    .hero { min-height: 85vh; display: flex; align-items: center; justify-content: center; padding: 8rem 2rem 4rem; }
-    .hero-content { max-width: 900px; text-align: center; }
-
-    .hero h1 {
-      font-size: clamp(2.5rem, 8vw, 5rem); font-weight: 700; line-height: 1.1; margin-bottom: 1.5rem;
-      background: linear-gradient(135deg, var(--fg), var(--green)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .hero p { font-size: 1.25rem; color: var(--muted); max-width: 600px; margin: 0 auto 2rem; line-height: 1.6; }
-
-    .input-area { max-width: 700px; margin: 0 auto; }
-    .input-wrapper {
-      background: white; border: 2px solid var(--green); border-radius: 30px; padding: 0.75rem 1rem;
-      display: flex; align-items: center; gap: 10px; transition: all 0.3s ease;
-    }
-    .input-wrapper:focus-within { box-shadow: 0 0 0 4px var(--green-glow); }
-    .url-input { flex: 1; background: transparent; border: none; color: #212529; font-size: 1.125rem; padding: 0.5rem 1rem; outline: none; }
-
-    .btn-download {
-      margin-top: 1.5rem; padding: 1rem 2.5rem; background: var(--green); color: white;
-      font-size: 1.125rem; font-weight: 600; border: none; border-radius: 10px; cursor: pointer; min-width: 200px;
-      transition: all 0.3s ease;
-    }
-    .btn-download:hover { background: var(--green-hover); transform: translateY(-2px); }
-
-    .error-message {
-      margin-top: 1.5rem; padding: 1rem; background: rgba(255, 71, 87, 0.15);
-      border: 1px solid var(--error); border-radius: 10px; color: var(--error); display: none;
-    }
-
-    .result-section { max-width: 900px; margin: 2rem auto 4rem; display: none; }
-
-    .video-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      overflow: visible; box-shadow: 0 10px 30px rgba(0,0,0,0.3); max-width: 700px; margin: 0 auto; position: relative; z-index: 10;
-    }
-
-    .video-header { display: flex; gap: 1.25rem; padding: 1.25rem; background: #1a1a24; border-bottom: 1px solid var(--border); align-items: center; }
-    .video-thumbnail { width: 150px; height: 100px; background: #12121a; border-radius: 8px; flex-shrink: 0; overflow: hidden; }
-    .video-thumbnail img { width: 100%; height: 100%; object-fit: cover; }
-
-    .video-info { flex: 1; text-align: left; }
-    .video-title { font-size: 1.15rem; font-weight: 600; color: var(--fg); margin: 0 0 0.5rem 0; line-height: 1.3; }
-
-    .download-actions { padding: 1.25rem; background: var(--bg-secondary); display: flex; align-items: center; gap: 0.75rem; justify-content: center; }
-
-    .btn-get-link {
-      padding: 0.65rem 1.5rem; background: transparent; color: var(--green); font-size: 0.95rem; font-weight: 600;
-      border: 1.5px solid var(--green); border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 0.5rem;
-    }
-    .btn-get-link:hover { background: var(--green); color: white; }
-
-    .btn-download-result {
-      padding: 0.65rem 1.5rem; background: var(--green); color: white; font-size: 0.95rem; font-weight: 600;
-      border: none; border-radius: 8px 0 0 8px; cursor: pointer; display: flex; align-items: center; gap: 0.5rem;
-    }
-    .btn-download-result:hover { background: var(--green-hover); }
-
-    .quality-selector-container { position: relative; display: inline-flex; }
-    .quality-selector-btn {
-      background: var(--card); border: 1px solid var(--border); border-left: none; color: var(--fg);
-      padding: 0.65rem 1rem; border-radius: 0 8px 8px 0; font-size: 0.9rem; font-weight: 600; cursor: pointer;
-      display: flex; align-items: center; gap: 0.5rem;
-    }
-
-    .quality-dropdown-list {
-      position: absolute; top: 105%; right: 0; background: var(--card); border: 1px solid var(--border);
-      border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 100; min-width: 160px; display: none; overflow: hidden;
-    }
-    .quality-item {
-      display: flex; justify-content: space-between; padding: 0.75rem 1rem; color: var(--fg);
-      cursor: pointer; border-bottom: 1px solid var(--border); font-size: 0.85rem;
-    }
-    .quality-item:hover { background: var(--bg-secondary); color: var(--green); }
-
-    /* Download Modal Popup */
-    .download-modal {
-      display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
-      align-items: center; justify-content: center;
-    }
-    .modal-box {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; width: 90%; max-width: 400px; text-align: center;
-    }
-    .modal-box h3 { margin-top: 0; color: var(--fg); }
-    .modal-box p { color: var(--muted); font-size: 0.9rem; }
-    .modal-btn {
-      display: block; width: 100%; padding: 0.75rem; background: var(--green); color: white; border: none; border-radius: 8px;
-      font-weight: 600; text-decoration: none; margin-top: 1.5rem; cursor: pointer; text-align: center;
-    }
-    .modal-btn:hover { background: var(--green-hover); }
-    .modal-cancel { background: transparent; color: var(--muted); border: none; margin-top: 0.75rem; cursor: pointer; }
-    .modal-cancel:hover { color: var(--fg); }
+    body { background: #0a0a0f; color: white; font-family: sans-serif; text-align: center; padding-top: 20vh; }
+    .input-wrapper { background: white; border-radius: 30px; padding: 10px; max-width: 500px; margin: auto; display: flex; }
+    #videoUrl { flex: 1; border: none; padding: 10px; border-radius: 20px; }
+    .btn-download { background: #4CAF50; color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer; }
   </style>
 </head>
 <body>
-  <nav>
-    <div class="nav-container">
-      <a href="#" class="logo">
-        <div class="logo-icon"><i class="fa fa-download"></i></div> StreamSaver
-      </a>
-    </div>
-  </nav>
-
-  <section class="hero">
-    <div class="hero-content">
-      <h1>YouTube Video Downloader</h1>
-      <p>Download YouTube videos smoothly and instantly.</p>
-      <div class="input-area">
-        <form id="downloadForm">
-          <div class="input-wrapper">
-            <input type="text" id="videoUrl" class="url-input" placeholder="https://www.youtube.com/watch?v=..." required>
-          </div>
-          <button type="submit" class="btn-download" id="downloadBtn">Fetch Video</button>
-        </form>
-        <div id="errorDisplay" class="error-message"></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="resultSection" class="result-section">
-    <div id="singleVideoResult" class="video-card" style="display: none;">
-      <div class="video-header">
-        <div class="video-thumbnail" id="singleVideoThumbnail"></div>
-        <div class="video-info">
-          <h3 class="video-title" id="singleVideoTitle">Video Title</h3>
-        </div>
-      </div>
-      <div class="download-actions">
-        <button type="button" class="btn-get-link" id="singleGetLinkBtn" onclick="toggleQualityArea()">
-          <i class="fa fa-link"></i> Get a link
-        </button>
-
-        <div id="downloadGroup" style="display: none; align-items: center;">
-          <button type="button" class="btn-download-result" onclick="fetchDownloadLink()">
-            <i class="fa fa-download"></i> Download File
-          </button>
-          <div class="quality-selector-container">
-            <button type="button" class="quality-selector-btn" onclick="toggleDropdown()">
-              <span id="selectedQualityLabel">MP4 HD</span> <i class="fa fa-chevron-down"></i>
-            </button>
-            <div class="quality-dropdown-list" id="qualityDropdownList">
-              <div class="quality-item" onclick="setQuality('auto', 'MP4 HD')"><span>MP4</span> <span>HD</span></div>
-              <div class="quality-item" onclick="setQuality('audio', 'MP3 Audio')"><span>MP3</span> <span>Audio</span></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Success Modal Popup -->
-  <div class="download-modal" id="downloadModal">
-    <div class="modal-box">
-      <h3>Ready to Download!</h3>
-      <p id="modalSubtext">Your video link has been successfully generated.</p>
-      <a id="modalDownloadLink" href="#" class="modal-btn" target="_blank">Click Here to Save Video</a>
-      <button class="modal-cancel" onclick="closeModal()">Close</button>
-    </div>
+  <h1>StreamSaver Direct</h1>
+  <div class="input-wrapper">
+    <input type="text" id="videoUrl" placeholder="Paste YouTube Link...">
+    <button class="btn-download" onclick="startDownload()">Download</button>
   </div>
 
   <script>
-    let activeVideoUrl = null;
-    let downloadMode = 'auto';
-
-    document.getElementById('downloadForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
+    async function startDownload() {
       const url = document.getElementById('videoUrl').value.trim();
-      const btn = document.getElementById('downloadBtn');
-      const errDiv = document.getElementById('errorDisplay');
-      errDiv.style.display = 'none';
-      btn.disabled = true;
-      btn.textContent = 'Fetching...';
-
+      if (!url) return alert('Link daalo!');
+      
       try {
-        const oembedRes = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`);
-        if (!oembedRes.ok) throw new Error('Invalid YouTube URL or video is private.');
-        const data = await oembedRes.json();
-
-        activeVideoUrl = url;
-        document.getElementById('singleVideoResult').style.display = 'block';
-        document.getElementById('singleVideoTitle').textContent = data.title;
-        document.getElementById('singleVideoThumbnail').innerHTML = `<img src="${data.thumbnail_url}" alt="thumb">`;
-
-        document.getElementById('singleGetLinkBtn').style.display = 'flex';
-        document.getElementById('downloadGroup').style.display = 'none';
-        document.getElementById('resultSection').style.display = 'block';
-        document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
-      } catch (err) {
-        errDiv.textContent = err.message;
-        errDiv.style.display = 'block';
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Fetch Video';
-      }
-    });
-
-    function toggleQualityArea() {
-      document.getElementById('singleGetLinkBtn').style.display = 'none';
-      document.getElementById('downloadGroup').style.display = 'inline-flex';
-    }
-
-    function toggleDropdown() {
-      const list = document.getElementById('qualityDropdownList');
-      list.style.display = list.style.display === 'block' ? 'none' : 'block';
-    }
-
-    function setQuality(mode, label) {
-      downloadMode = mode;
-      document.getElementById('selectedQualityLabel').textContent = label;
-      document.getElementById('qualityDropdownList').style.display = 'none';
-    }
-
-    async function fetchDownloadLink() {
-      if (!activeVideoUrl) return;
-      const btn = document.querySelector('.btn-download-result');
-      btn.disabled = true;
-      btn.textContent = 'Generating...';
-
-      try {
-        // Using reliable public cobalt API instance
         const response = await fetch('https://co.wuk.sh/api/json', {
           method: 'POST',
-          headers: {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            url: activeVideoUrl,
-            downloadMode: downloadMode === 'audio' ? 'audio' : 'auto'
-          })
+          headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: url })
         });
-
         const result = await response.json();
-        
-        if (result.url || result.status === 'redirect' || result.status === 'stream') {
-          const downloadUrl = result.url;
-          document.getElementById('modalDownloadLink').href = downloadUrl;
-          document.getElementById('downloadModal').style.display = 'flex';
+        if (result.url) {
+          window.location.href = result.url;
         } else {
-          alert('Could not generate download link. Please try another video.');
+          alert('Download failed! Try a different video.');
         }
       } catch (e) {
-        alert('Service connection failed. Please try again.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Download File';
+        alert('Connection error. Is video link correct?');
       }
-    }
-
-    function closeModal() {
-      document.getElementById('downloadModal').style.display = 'none';
     }
   </script>
 </body>
