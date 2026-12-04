@@ -128,6 +128,24 @@
       cursor: pointer; border-bottom: 1px solid var(--border); font-size: 0.85rem;
     }
     .quality-item:hover { background: var(--bg-secondary); color: var(--green); }
+
+    /* Download Modal Popup */
+    .download-modal {
+      display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+      align-items: center; justify-content: center;
+    }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; width: 90%; max-width: 400px; text-align: center;
+    }
+    .modal-box h3 { margin-top: 0; color: var(--fg); }
+    .modal-box p { color: var(--muted); font-size: 0.9rem; }
+    .modal-btn {
+      display: block; width: 100%; padding: 0.75rem; background: var(--green); color: white; border: none; border-radius: 8px;
+      font-weight: 600; text-decoration: none; margin-top: 1.5rem; cursor: pointer; text-align: center;
+    }
+    .modal-btn:hover { background: var(--green-hover); }
+    .modal-cancel { background: transparent; color: var(--muted); border: none; margin-top: 0.75rem; cursor: pointer; }
+    .modal-cancel:hover { color: var(--fg); }
   </style>
 </head>
 <body>
@@ -169,7 +187,7 @@
         </button>
 
         <div id="downloadGroup" style="display: none; align-items: center;">
-          <button type="button" class="btn-download-result" onclick="triggerDirectDownload()">
+          <button type="button" class="btn-download-result" onclick="fetchDownloadLink()">
             <i class="fa fa-download"></i> Download File
           </button>
           <div class="quality-selector-container">
@@ -177,8 +195,8 @@
               <span id="selectedQualityLabel">MP4 HD</span> <i class="fa fa-chevron-down"></i>
             </button>
             <div class="quality-dropdown-list" id="qualityDropdownList">
-              <div class="quality-item" onclick="setQuality('mp4', 'MP4 HD')"><span>MP4</span> <span>HD</span></div>
-              <div class="quality-item" onclick="setQuality('mp3', 'MP3 Audio')"><span>MP3</span> <span>Audio</span></div>
+              <div class="quality-item" onclick="setQuality('auto', 'MP4 HD')"><span>MP4</span> <span>HD</span></div>
+              <div class="quality-item" onclick="setQuality('audio', 'MP3 Audio')"><span>MP3</span> <span>Audio</span></div>
             </div>
           </div>
         </div>
@@ -186,9 +204,19 @@
     </div>
   </section>
 
+  <!-- Success Modal Popup -->
+  <div class="download-modal" id="downloadModal">
+    <div class="modal-box">
+      <h3>Ready to Download!</h3>
+      <p id="modalSubtext">Your video link has been successfully generated.</p>
+      <a id="modalDownloadLink" href="#" class="modal-btn" target="_blank">Click Here to Save Video</a>
+      <button class="modal-cancel" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+
   <script>
     let activeVideoUrl = null;
-    let downloadFormat = 'mp4';
+    let downloadMode = 'auto';
 
     document.getElementById('downloadForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -232,35 +260,51 @@
       list.style.display = list.style.display === 'block' ? 'none' : 'block';
     }
 
-    function setQuality(format, label) {
-      downloadFormat = format;
+    function setQuality(mode, label) {
+      downloadMode = mode;
       document.getElementById('selectedQualityLabel').textContent = label;
       document.getElementById('qualityDropdownList').style.display = 'none';
     }
 
-    async function triggerDirectDownload() {
+    async function fetchDownloadLink() {
       if (!activeVideoUrl) return;
-      
       const btn = document.querySelector('.btn-download-result');
       btn.disabled = true;
       btn.textContent = 'Generating...';
 
       try {
-        // Using reliable public loader API (savefrom/yt1s alternative endpoint)
-        const apiUri = `https://loader.to/api/button/?url=${encodeURIComponent(activeVideoUrl)}&f=${downloadFormat}`;
-        
-        // Open download converter page directly in a new tab for instant user experience
-        window.open(`https://en.savefrom.net/1-youtube-video-downloader-22wW/?url=${encodeURIComponent(activeVideoUrl)}`, '_blank');
-        
-        // Alternatively, open loader.to download converter
-        // window.open(apiUri, '_blank');
+        // Using reliable public cobalt API instance
+        const response = await fetch('https://co.wuk.sh/api/json', {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            url: activeVideoUrl,
+            downloadMode: downloadMode === 'audio' ? 'audio' : 'auto'
+          })
+        });
 
+        const result = await response.json();
+        
+        if (result.url || result.status === 'redirect' || result.status === 'stream') {
+          const downloadUrl = result.url;
+          document.getElementById('modalDownloadLink').href = downloadUrl;
+          document.getElementById('downloadModal').style.display = 'flex';
+        } else {
+          alert('Could not generate download link. Please try another video.');
+        }
       } catch (e) {
-        alert('Could not open download link.');
+        alert('Service connection failed. Please try again.');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Download File';
       }
+    }
+
+    function closeModal() {
+      document.getElementById('downloadModal').style.display = 'none';
     }
   </script>
 </body>
